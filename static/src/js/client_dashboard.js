@@ -4,10 +4,10 @@
  * Client-scoped view of their own invoice usage and billing
  */
 
-import { registry }   from "@web/core/registry";
-import { Component, onWillStart, useState, onMounted } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
-import { loadJS }     from "@web/core/assets";
+import {registry} from "@web/core/registry";
+import {Component, onWillStart, useState, onMounted} from "@odoo/owl";
+import {useService} from "@web/core/utils/hooks";
+import {loadJS} from "@web/core/assets";
 
 const JSON_FIELDS = [
     "invoices_by_day",
@@ -36,28 +36,32 @@ const STRING_FIELDS = ["plan_name"];
 
 function safeParse(val) {
     if (Array.isArray(val) || (val && typeof val === "object")) return val;
-    try { return JSON.parse(val || "[]"); } catch { return []; }
+    try {
+        return JSON.parse(val || "[]");
+    } catch {
+        return [];
+    }
 }
 
 class FawtaraClientDashboard extends Component {
     setup() {
-        this.orm    = useService("orm");
+        this.orm = useService("orm");
         this.action = useService("action");
 
         this.state = useState({
             ...Object.fromEntries(NUMERIC_FIELDS.map(f => [f, 0])),
             ...Object.fromEntries(JSON_FIELDS.map(f => [f, []])),
             ...Object.fromEntries(STRING_FIELDS.map(f => [f, ""])),
-            loading:      true,
-            dashboardId:  null,
-            dateFrom:     null,
-            dateTo:       null,
+            loading: true,
+            dashboardId: null,
+            dateFrom: null,
+            dateTo: null,
             quickFilters: {
-                today:     false,
-                thisWeek:  false,
+                today: false,
+                thisWeek: false,
                 thisMonth: false,
                 lastMonth: false,
-                thisYear:  false,
+                thisYear: false,
             },
         });
 
@@ -120,7 +124,7 @@ class FawtaraClientDashboard extends Component {
                 "fawtara.client.dashboard", "write",
                 [[this.state.dashboardId], {
                     date_from: this.state.dateFrom || false,
-                    date_to:   this.state.dateTo   || false,
+                    date_to: this.state.dateTo || false,
                 }]);
             await this._readData(this.state.dashboardId);
             this.state.loading = false;
@@ -132,7 +136,7 @@ class FawtaraClientDashboard extends Component {
 
     async clearDateFilter() {
         this.state.dateFrom = null;
-        this.state.dateTo   = null;
+        this.state.dateTo = null;
         this.resetQuickFilters();
         await this.applyDateFilter();
     }
@@ -144,13 +148,16 @@ class FawtaraClientDashboard extends Component {
         let df, dt;
         switch (filter) {
             case "today":
-                df = dt = this._fmt(today); break;
+                df = dt = this._fmt(today);
+                break;
             case "thisWeek": {
                 const f = new Date(today);
                 f.setDate(today.getDate() - today.getDay());
                 const l = new Date(today);
                 l.setDate(today.getDate() - today.getDay() + 6);
-                df = this._fmt(f); dt = this._fmt(l); break;
+                df = this._fmt(f);
+                dt = this._fmt(l);
+                break;
             }
             case "thisMonth":
                 df = this._fmt(new Date(
@@ -170,7 +177,7 @@ class FawtaraClientDashboard extends Component {
                 break;
         }
         this.state.dateFrom = df;
-        this.state.dateTo   = dt;
+        this.state.dateTo = dt;
         this.applyDateFilter();
     }
 
@@ -180,13 +187,14 @@ class FawtaraClientDashboard extends Component {
     }
 
     _fmt(d) {
-        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     onDateFromChange(ev) {
         this.state.dateFrom = ev.target.value;
         this.resetQuickFilters();
     }
+
     onDateToChange(ev) {
         this.state.dateTo = ev.target.value;
         this.resetQuickFilters();
@@ -197,7 +205,7 @@ class FawtaraClientDashboard extends Component {
         if (!canvas) return;
         const ex = Chart.getChart(canvas);
         if (ex) ex.destroy();
-        new Chart(canvas, { type, data, options });
+        new Chart(canvas, {type, data, options});
     }
 
     renderCharts() {
@@ -217,8 +225,8 @@ class FawtaraClientDashboard extends Component {
                 }],
             }, {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                plugins: {legend: {display: false}},
+                scales: {y: {beginAtZero: true, ticks: {stepSize: 1}}},
             });
 
             // By type
@@ -228,11 +236,11 @@ class FawtaraClientDashboard extends Component {
                 datasets: [{
                     data: d2.map(x => x.count),
                     backgroundColor: [
-                        "#1d4ed8","#10b981","#f59e0b","#8b5cf6"],
+                        "#1d4ed8", "#10b981", "#f59e0b", "#8b5cf6"],
                 }],
             }, {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { position: "bottom" } },
+                plugins: {legend: {position: "bottom"}},
             });
 
             // Clearance trend
@@ -257,15 +265,17 @@ class FawtaraClientDashboard extends Component {
                 ],
             }, {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { position: "top" } },
+                plugins: {legend: {position: "top"}},
             });
-        } catch (e) { console.error("Chart error", e); }
+        } catch (e) {
+            console.error("Chart error", e);
+        }
     }
 
     usageBarColor() {
         const p = this.state.usage_percent;
         if (p >= 100) return "#ef4444";
-        if (p >= 80)  return "#f59e0b";
+        if (p >= 80) return "#f59e0b";
         return "#1d4ed8";
     }
 
@@ -291,13 +301,17 @@ class FawtaraClientDashboard extends Component {
             name: "New Invoice",
             res_model: "fawtara.portal.invoice",
             views: [[false, "form"]],
-            context: { default_state: "draft" },
+            context: {default_state: "draft"},
         });
     }
 
     statusColor(status) {
         const map = {
             CLEARED: "#10b981",
+            COMPLETED: "#10b981",
+            AWAITING_MLS: "#f59e0b",
+            TRANSMITTING: "#3b82f6",
+            ACTION_REQUIRED: "#ef4444",
             FAILED: "#ef4444",
             VALIDATION_FAILED: "#ef4444",
             QUEUED: "#f59e0b",

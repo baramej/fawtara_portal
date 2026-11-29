@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── List ─────────────────────────────────────────────── -->
+    <record id="view_received_invoice_list" model="ir.ui.view">
+        <field name="name">fawtara.received.invoice.list</field>
+        <field name="model">fawtara.received.invoice</field>
+        <field name="arch" type="xml">
+            <list create="false" delete="false"
+                  decoration-info="business_status == 'NEW'"
+                  decoration-success="business_status == 'ACCEPTED'"
+                  decoration-warning="business_status == 'DISPUTED'"
+                  decoration-danger="business_status == 'REJECTED'">
+                <header>
+                    <button name="action_sync_now" type="object" string="Sync now"
+                            icon="fa-refresh" display="always"/>
+                </header>
+                <field name="received_at" string="Received"/>
+                <field name="invoice_number"/>
+                <field name="doc_kind" optional="show"/>
+                <field name="seller_name"/>
+                <field name="seller_vatin" optional="hide"/>
+                <field name="issue_date"/>
+                <field name="due_date" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="total_tax" sum="VAT" optional="hide"/>
+                <field name="total_incl_tax" sum="Total"/>
+                <field name="business_status" widget="badge"
+                       decoration-info="business_status == 'NEW'"
+                       decoration-success="business_status == 'ACCEPTED'"
+                       decoration-warning="business_status == 'DISPUTED'"
+                       decoration-danger="business_status == 'REJECTED'"/>
+                <field name="tax_status" widget="badge" optional="show"
+                       decoration-success="tax_status in ('AB', 'AP')"
+                       decoration-danger="tax_status in ('RE', 'FAILED')"/>
+                <field name="environment" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Form ─────────────────────────────────────────────── -->
+    <record id="view_received_invoice_form" model="ir.ui.view">
+        <field name="name">fawtara.received.invoice.form</field>
+        <field name="model">fawtara.received.invoice</field>
+        <field name="arch" type="xml">
+            <form create="false" delete="false" edit="false">
+                <header>
+                    <button name="action_accept" type="object" string="Accept" class="btn-primary"
+                            confirm="Accept this invoice? This is final."
+                            invisible="status != 'DELIVERED' or business_status in ('ACCEPTED', 'REJECTED')"/>
+                    <button name="action_dispute" type="object" string="Dispute"
+                            invisible="status != 'DELIVERED' or business_status != 'NEW'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="status != 'DELIVERED' or business_status in ('ACCEPTED', 'REJECTED')"/>
+                    <button name="action_confirm_delivery" type="object" string="Confirm delivery"
+                            invisible="delivery_confirmed or status not in ('DELIVERING', 'DELIVERED')"/>
+                    <button name="action_download_pdf" type="object" string="PDF" icon="fa-file-pdf-o"/>
+                    <button name="action_download_xml" type="object" string="XML" icon="fa-file-code-o"/>
+                    <button name="action_refresh" type="object" string="Refresh" icon="fa-refresh"/>
+                    <field name="business_status" widget="statusbar" statusbar_visible="NEW,ACCEPTED"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Disputed" bg_color="text-bg-warning"
+                            invisible="business_status != 'DISPUTED'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger"
+                            invisible="business_status != 'REJECTED'"/>
+                    <widget name="web_ribbon" title="Sandbox" bg_color="text-bg-info"
+                            invisible="environment != 'SANDBOX' or business_status in ('DISPUTED', 'REJECTED')"/>
+                    <div class="oe_title">
+                        <span class="text-muted">
+                            <field name="doc_kind" readonly="1"/>
+                            <span invisible="not self_billing"> · Self-billed</span>
+                        </span>
+                        <h1><field name="invoice_number" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Supplier">
+                            <field name="seller_name"/>
+                            <field name="seller_vatin"/>
+                            <field name="seller_address"/>
+                            <field name="seller_email" widget="email"/>
+                            <field name="sender_participant"/>
+                        </group>
+                        <group string="Document">
+                            <field name="issue_date"/>
+                            <field name="due_date"/>
+                            <field name="currency_id"/>
+                            <field name="order_reference"/>
+                            <field name="buyer_reference"/>
+                            <field name="billing_reference" invisible="doc_kind != 'CREDIT_NOTE'"/>
+                            <field name="payment_account"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="line_ref"/>
+                                    <field name="name"/>
+                                    <field name="description" optional="hide"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_code"/>
+                                    <field name="price_unit"/>
+                                    <field name="vat_category" optional="show"/>
+                                    <field name="vat_rate"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="vat_amount"/>
+                                    <field name="net_amount"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="total_excl_tax"/>
+                                <field name="total_tax"/>
+                                <field name="total_incl_tax" class="oe_subtotal_footer_separator"/>
+                            </group>
+                            <field name="note" placeholder="No notes" nolabel="1"/>
+                        </page>
+                        <page string="Decision" name="decision" invisible="business_status == 'NEW'">
+                            <group>
+                                <field name="business_status"/>
+                                <field name="business_reason_code"/>
+                                <field name="business_note"/>
+                            </group>
+                        </page>
+                        <page string="Compliance" name="compliance">
+                            <group>
+                                <group string="Delivery">
+                                    <field name="status"/>
+                                    <field name="delivery_channel"/>
+                                    <field name="delivered_at"/>
+                                    <field name="delivery_confirmed"/>
+                                    <field name="mls_code"/>
+                                </group>
+                                <group string="Tax reporting">
+                                    <field name="tax_status"/>
+                                    <field name="invoice_uuid_v5"/>
+                                    <field name="received_uuid"/>
+                                    <field name="environment"/>
+                                    <field name="received_at"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── Search ───────────────────────────────────────────── -->
+    <record id="view_received_invoice_search" model="ir.ui.view">
+        <field name="name">fawtara.received.invoice.search</field>
+        <field name="model">fawtara.received.invoice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="invoice_number"/>
+                <field name="seller_name"/>
+                <field name="seller_vatin"/>
+                <filter name="f_new" string="To review" domain="[('business_status', '=', 'NEW')]"/>
+                <filter name="f_disputed" string="Disputed" domain="[('business_status', '=', 'DISPUTED')]"/>
+                <filter name="f_accepted" string="Accepted" domain="[('business_status', '=', 'ACCEPTED')]"/>
+                <filter name="f_rejected" string="Rejected" domain="[('business_status', '=', 'REJECTED')]"/>
+                <separator/>
+                <filter name="f_cn" string="Credit notes" domain="[('doc_kind', '=', 'CREDIT_NOTE')]"/>
+                <filter name="f_overdue" string="Overdue"
+                        domain="[('due_date', '&lt;', context_today().strftime('%Y-%m-%d')), ('business_status', '!=', 'REJECTED')]"/>
+                <separator/>
+                <filter name="f_prod" string="Production" domain="[('environment', '=', 'PRODUCTION')]"/>
+                <filter name="f_sandbox" string="Sandbox" domain="[('environment', '=', 'SANDBOX')]"/>
+                <group>
+                    <filter name="g_seller" string="Supplier" context="{'group_by': 'seller_name'}"/>
+                    <filter name="g_status" string="Decision" context="{'group_by': 'business_status'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'received_at:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_received_invoices" model="ir.actions.act_window">
+        <field name="name">Received Invoices</field>
+        <field name="res_model">fawtara.received.invoice</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_f_new': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No received invoices yet</p>
+            <p>Invoices your suppliers send you over Peppol appear here automatically.</p>
+        </field>
+    </record>
+
+    <!-- ── Decision wizard ──────────────────────────────────── -->
+    <record id="view_received_decision_wizard_form" model="ir.ui.view">
+        <field name="name">fawtara.received.decision.wizard.form</field>
+        <field name="model">fawtara.received.decision.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="invoice_id"/>
+                    <field name="decision"/>
+                    <field name="reason_code"/>
+                    <field name="note" placeholder="What is wrong and what you expect from the supplier (e.g. a credit note)"/>
+                    <field name="notify_seller"/>
+                    <field name="seller_email" invisible="not notify_seller" required="notify_seller"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

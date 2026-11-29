@@ -62,8 +62,8 @@ class FawtaraInvoicePortal(models.Model):
         """Draft a credit note in the portal from any cleared invoice,
         including ones that were submitted directly through the API."""
         self.ensure_one()
-        if self.status != 'CLEARED':
-            raise UserError('Only cleared invoices can be reversed.')
+        if self.status_group != 'cleared':
+            raise UserError('Only completed invoices can be reversed.')
         if self.invoice_type_code in ('381', '261'):
             raise UserError('Credit notes cannot be reversed.')
         if self.portal_invoice_id:

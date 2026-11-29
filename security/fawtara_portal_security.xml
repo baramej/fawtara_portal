@@ -69,6 +69,39 @@
         <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
     </record>
 
+    <record id="rule_client_own_invoice_finding" model="ir.rule">
+        <field name="name">Fawtara finding: own company only</field>
+        <field name="model_id" ref="fawtara_admin.model_fawtara_invoice_finding"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
+    </record>
+    <record id="rule_client_own_invoice_event" model="ir.rule">
+        <field name="name">Fawtara event: own company only</field>
+        <field name="model_id" ref="fawtara_admin.model_fawtara_invoice_event"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
+    </record>
+    <record id="rule_client_own_invoice_transmission" model="ir.rule">
+        <field name="name">Fawtara transmission: own company only</field>
+        <field name="model_id" ref="fawtara_admin.model_fawtara_invoice_transmission"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
+    </record>
+
+    <record id="rule_client_own_received_invoice" model="ir.rule">
+        <field name="name">Received invoice: own company only</field>
+        <field name="model_id" ref="model_fawtara_received_invoice"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
+    </record>
+
+    <record id="rule_client_own_received_invoice_line" model="ir.rule">
+        <field name="name">Received invoice line: own company only</field>
+        <field name="model_id" ref="model_fawtara_received_invoice_line"/>
+        <field name="domain_force">[('invoice_id.company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_fawtara_client'))]"/>
+    </record>
+
     <!-- ── Admin: everything (OR-ed with the client rules above) ─────── -->
     <record id="rule_admin_all_portal_invoice" model="ir.rule">
         <field name="name">Portal submission: ASP admin — all</field>

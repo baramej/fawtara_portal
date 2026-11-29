@@ -20,6 +20,12 @@
               action="action_client_invoices"
               sequence="5"/>
 
+    <menuitem id="menu_received_invoices"
+              name="Received Invoices"
+              parent="menu_fawtara_portal"
+              action="action_received_invoices"
+              sequence="6"/>
+
     <menuitem id="menu_portal_new_invoice"
               name="New Invoice"
               parent="menu_fawtara_portal"

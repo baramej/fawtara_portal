@@ -12,3 +12,6 @@ access_fawtara_invoice_client,fawtara.invoice client (read own),fawtara_admin.mo
 access_fawtara_invoice_line_client,fawtara.invoice.line client (read own),fawtara_admin.model_fawtara_invoice_line,group_fawtara_client,1,0,0,0
 access_billing_plan_client,fawtara.billing.plan client (read),fawtara_admin.model_fawtara_billing_plan,group_fawtara_client,1,0,0,0
 access_subscription_client,fawtara.client.subscription client (read own),fawtara_admin.model_fawtara_client_subscription,group_fawtara_client,1,0,0,0
+access_received_invoice_client,fawtara.received.invoice client,model_fawtara_received_invoice,group_fawtara_client,1,1,0,0
+access_received_invoice_line_client,fawtara.received.invoice.line client,model_fawtara_received_invoice_line,group_fawtara_client,1,0,0,0
+access_received_decision_wizard_client,fawtara.received.decision.wizard client,model_fawtara_received_decision_wizard,group_fawtara_client,1,1,1,1

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_received_decision" model="mail.template">
+            <field name="name">Fawtara: decision on a received invoice (to supplier)</field>
+            <field name="model_id" ref="model_fawtara_received_invoice"/>
+            <field name="subject">Invoice {{ object.invoice_number }} — {{ ctx.get('decision_label') }} by {{ object.buyer_name or object.company_id.name }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear <t t-out="object.seller_name or 'Supplier'"/>,</p>
+    <p>
+        Your invoice <strong t-out="object.invoice_number"/> dated
+        <t t-out="object.issue_date"/> for
+        <strong><t t-out="object.currency_code"/> <t t-out="'%.3f' % object.total_incl_tax"/></strong>
+        has been <strong t-out="ctx.get('decision_label', '').lower()"/> by
+        <t t-out="object.buyer_name or object.company_id.name"/>.
+    </p>
+    <p t-if="ctx.get('reason_label')"><strong>Reason:</strong> <t t-out="ctx.get('reason_label')"/></p>
+    <p t-if="ctx.get('decision_note')"><strong>Details:</strong><br/><t t-out="ctx.get('decision_note')"/></p>
+    <p>Please review and, where applicable, issue a credit note referencing this invoice.</p>
+    <p style="color:#888; font-size:12px;">
+        Invoice UUID: <t t-out="object.invoice_uuid_v5 or '-'"/><br/>
+        Sent via Fawtara e-invoicing (Baramej).
+    </p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

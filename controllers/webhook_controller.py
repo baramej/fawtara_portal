@@ -51,7 +51,6 @@ class FawtaraWebhookController(http.Controller):
             invoice_uuid = data.get('invoiceUuid') or snapshot.get('invoiceUuid')
             status = data.get('status') or snapshot.get('status') or ''
             error_detail = data.get('errorDetail') or snapshot.get('errorDetail') or ''
-            clearance_id = data.get('clearanceId') or snapshot.get('clearanceId') or ''
 
             if not invoice_uuid:
                 return _json({'error': 'Missing invoiceUuid'}, 400)
@@ -71,7 +70,7 @@ class FawtaraWebhookController(http.Controller):
                 if ledger:
                     Ledger.upsert_from_fawtara({
                         'invoiceUuid': invoice_uuid, 'status': status,
-                        'errorDetail': error_detail, 'clearanceId': clearance_id,
+                        'errorDetail': error_detail,
                     })
                 ledger_id = ledger.id or None
 
@@ -83,16 +82,13 @@ class FawtaraWebhookController(http.Controller):
                 old_state = portal_inv.state
                 vals = {'state': new_state,
                         'submission_error': error_detail or False}
-                if clearance_id:
-                    vals['clearance_id'] = clearance_id
                 portal_inv.write(vals)
-
                 if old_state != new_state:
                     if new_state == 'cleared':
                         portal_inv.message_post(
-                            body=f"✅ <b>Invoice CLEARED by OTA</b><br/>"
+                            body=f"✅ <b>Invoice completed</b> — delivered and reported to OTA<br/>"
                                  f"UUID: {invoice_uuid}<br/>"
-                                 f"Clearance ID: {clearance_id or 'N/A'}")
+                                 f"Invoice UUID (v5): {snapshot.get('invoiceUuidV5') or 'N/A'}")
                     elif new_state == 'failed':
                         portal_inv.message_post(
                             body=f"❌ <b>Invoice FAILED</b><br/>"

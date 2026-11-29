@@ -97,7 +97,7 @@ class FawtaraClientDashboard(models.Model):
 
             total = inv.search_count(domain)
             cleared = inv.search(
-                domain + [('status', '=', 'CLEARED')])
+                domain + [('status_group', '=', 'cleared')])
             failed = inv.search_count(
                 domain + [('status_group', '=', 'failed')])
             queued = inv.search_count([
@@ -204,7 +204,7 @@ class FawtaraClientDashboard(models.Model):
                     ('fawtara_client_id', '=', cid),
                     ('created_at', '>=', start),
                     ('created_at', '<=', end),
-                    ('status', '=', 'CLEARED'),
+                    ('status_group', '=', 'cleared'),
                 ]) if cid else 0
                 failed = inv.search_count([
                     ('fawtara_client_id', '=', cid),

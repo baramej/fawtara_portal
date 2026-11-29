@@ -8,10 +8,13 @@
     'data': [
         'security/fawtara_portal_security.xml',
         'security/ir.model.access.csv',
+        'data/received_mail_template.xml',
+        'data/received_cron.xml',
         'views/portal_invoice_views.xml',
         'views/client_invoice_views.xml',
         'views/client_dashboard_views.xml',
         'views/excel_wizard_views.xml',
+        'views/received_invoice_views.xml',
         'views/menu_views.xml',
     ],
     'assets': {

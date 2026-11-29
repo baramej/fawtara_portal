@@ -11,17 +11,17 @@
                 <button name="action_create_credit_note"
                         string="Reverse (Credit Note)"
                         type="object" class="btn-warning"
-                        invisible="status != 'CLEARED' or invoice_type_code in ('381', '261')"/>
+                        invisible="status_group != 'cleared' or invoice_type_code in ('381', '261')"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_download_pdf" type="object"
                         class="oe_stat_button" icon="fa-file-pdf-o"
-                        invisible="status != 'CLEARED'">
+                        invisible="status_group != 'cleared'">
                     <div class="o_stat_info"><span class="o_stat_text">PDF</span></div>
                 </button>
                 <button name="action_download_qr" type="object"
                         class="oe_stat_button" icon="fa-qrcode"
-                        invisible="status != 'CLEARED'">
+                        invisible="status_group != 'cleared'">
                     <div class="o_stat_info"><span class="o_stat_text">QR</span></div>
                 </button>
                 <button name="action_view_reversals" type="object"

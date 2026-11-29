@@ -13,11 +13,11 @@ def portal_state_for(fawtara_status):
     """Spring Boot status → portal submission state (None if unknown/empty)."""
     if not fawtara_status:
         return None
-    if fawtara_status in ('QUEUED', 'PROCESSING'):
+    if fawtara_status in ('QUEUED', 'PROCESSING', 'TRANSMITTING', 'AWAITING_MLS', 'ON_HOLD'):
         return 'queued'
-    if fawtara_status == 'CLEARED':
+    if fawtara_status in ('COMPLETED', 'CLEARED'):
         return 'cleared'
-    return 'failed'   # FAILED, OTA_FAILED, SCHEMATRON_FAILED, REJECTED, ...
+    return 'failed'   # VALIDATION_FAILED, FAILED, ACTION_REQUIRED, CANCELLED, legacy failures
 
 
 class PortalInvoice(models.Model):
@@ -188,8 +188,6 @@ class PortalInvoice(models.Model):
         compute='_compute_qr_image',
         help='QR PNG fetched from Fawtara API')
 
-    clearance_id = fields.Char(
-        string='Clearance ID', readonly=True, tracking=True)
 
     # ── Defaults & Computes ───────────────────────────────────────
 
@@ -518,13 +516,12 @@ class PortalInvoice(models.Model):
                 self.write({
                     'state': new_state,
                     'submission_error': error,
-                    'clearance_id': data.get('clearanceId') or self.clearance_id,
                 })
 
                 if new_state != old_state:
                     if new_state == 'cleared':
                         self.message_post(
-                            body=f"✅ Invoice CLEARED.<br/>"
+                            body=f"✅ Invoice completed — delivered and reported to OTA.<br/>"
                                  f"<b>UUID:</b> {self.invoice_uuid}")
                     elif new_state == 'failed':
                         self.message_post(

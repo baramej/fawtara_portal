@@ -81,13 +81,10 @@
                         <div class="row align-items-center">
                             <div class="col-md-8">
                                 ✅
-                                <strong>Cleared by OTA</strong>
+                                <strong>Reported to OTA</strong>
                                 <br/>
                                 UUID:
                                 <field name="invoice_uuid" readonly="1"/>
-                                <br/>
-                                Clearance ID:
-                                <field name="clearance_id" readonly="1"/>
                             </div>
                             <div class="col-md-4 text-end"
                                  invisible="not qr_image_base64">
